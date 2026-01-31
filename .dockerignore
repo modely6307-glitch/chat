@@ -1,5 +1,8 @@
+node_modules
+dist
 .env
-__pycache__
 .git
-venv/
+.github
 .DS_Store
+coverage
+test-results

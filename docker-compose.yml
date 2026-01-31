@@ -1,0 +1,32 @@
+services:
+  openclaw-gateway:
+    build: .
+    image: openclaw:local
+    container_name: openclaw-gateway
+    restart: unless-stopped
+    ports:
+      - "18789:18789" # Dashboard
+      - "9222:9222"   # Chrome Debugging
+      - "6080:6080"   # noVNC (if enabled)
+    volumes:
+      - openclaw_config:/root/.openclaw
+    env_file:
+      - .env
+    # Ensure standard signals are handled for graceful shutdown
+    stop_signal: SIGINT
+
+  # Service for running CLI commands (onboard, configure, etc.)
+  # Usage: docker compose run --rm openclaw-cli onboard
+  openclaw-cli:
+    image: openclaw:local
+    container_name: openclaw-cli
+    profiles: ["cli"]
+    volumes:
+      - openclaw_config:/root/.openclaw
+    env_file:
+      - .env
+    entrypoint: ["node", "dist/index.js"]
+    command: ["--help"]
+
+volumes:
+  openclaw_config:
